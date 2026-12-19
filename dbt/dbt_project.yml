@@ -1,0 +1,29 @@
+name: observatoire
+version: "1.0.0"
+profile: observatoire
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Fenêtre d'analyse des tendances : on ignore les annonces trop anciennes
+  mois_historique: 24
+
+models:
+  observatoire:
+    staging:
+      +schema: staging        # -> schéma analytics_staging
+      +materialized: view     # vues : toujours à jour, pas de stockage
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts          # -> schéma analytics_marts, lu par l'API
+      +materialized: table    # tables : lecture rapide pour le dashboard
+
+seeds:
+  observatoire:
+    +schema: referentiel

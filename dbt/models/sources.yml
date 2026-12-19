@@ -1,0 +1,31 @@
+version: 2
+
+# Les tables écrites par Python (scraper + extraction LLM). dbt ne fait que les LIRE.
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: job_offers
+        description: "Articles bruts scrapés (1 ligne = 1 article)"
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+          - name: url
+            data_tests: [unique, not_null]
+
+  - name: enriched
+    schema: enriched
+    tables:
+      - name: job_postings
+        description: "Postes extraits par le LLM et validés par Pydantic (1 article -> N postes)"
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+          - name: offer_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'job_offers')
+                    field: id
+      - name: extraction_log

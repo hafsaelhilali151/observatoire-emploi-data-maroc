@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_job_offers
+    description: "Articles typés (dates converties en timestamp)"
+    columns:
+      - name: offer_id
+        data_tests: [unique, not_null]
+      - name: publie_le
+        data_tests: [not_null]
+
+  - name: stg_job_postings
+    description: "Postes extraits par le LLM, enrichis de la date de publication"
+    columns:
+      - name: posting_id
+        data_tests: [unique, not_null]
+      - name: famille
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Data Engineer", "Data Scientist", "Data Analyst", "BI Developer", "ML Engineer",
+                         "AI Engineer", "MLOps / DataOps", "Data Architect", "Big Data Developer",
+                         "Data Manager / Gouvernance", "Autre Data", "Hors Data"]
+      - name: niveau
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["stage", "junior", "confirme", "senior", "non_precise"]

@@ -1,0 +1,13 @@
+version: 2
+
+seeds:
+  - name: referentiel_competences
+    description: >
+      Référentiel de normalisation : chaque variante écrite par le LLM -> nom canonique.
+      La jointure est insensible à la casse ("pandas" = "Pandas").
+      À enrichir quand de nouvelles variantes apparaissent.
+    columns:
+      - name: variante
+        data_tests: [unique, not_null]
+      - name: competence
+        data_tests: [not_null]

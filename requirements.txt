@@ -2,3 +2,7 @@ requests
 beautifulsoup4
 psycopg[binary]
 python-dotenv
+pydantic
+anthropic
+dbt-core==1.12.8
+dbt-postgres==1.11.0

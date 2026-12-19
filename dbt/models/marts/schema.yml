@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: mart_kpis
+    description: "Chiffres clés de la page d'accueil (une ligne)"
+    columns:
+      - name: nb_postes_data
+        data_tests: [not_null]
+
+  - name: mart_competences_par_mois
+    description: "Nombre de postes Data/IA demandant chaque compétence, par mois"
+    columns:
+      - name: competence
+        data_tests: [not_null]
+      - name: nb_postes
+        data_tests: [not_null]
+
+  - name: mart_competences_filtres
+    description: "Compétences par famille, niveau et ville (filtres + chatbot)"
+
+  - name: mart_postes_par_ville
+    description: "Postes Data/IA par mois, ville, famille et niveau"
+    columns:
+      - name: ville
+        data_tests: [not_null]
+
+  - name: mart_postes_par_niveau
+    description: "Postes Data/IA par famille et niveau, avec expérience moyenne"

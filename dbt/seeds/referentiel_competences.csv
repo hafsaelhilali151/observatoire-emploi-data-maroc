@@ -1,0 +1,38 @@
+variante,competence
+Airflow,Apache Airflow
+Spark,Apache Spark
+PySpark,Apache Spark
+Kafka,Apache Kafka
+NiFi,Apache NiFi
+Iceberg,Apache Iceberg
+Intelligence artificielle,Intelligence Artificielle
+IA,Intelligence Artificielle
+GenAI,IA générative
+Generative AI,IA générative
+BI,Business Intelligence
+API,API REST
+REST,API REST
+RESTful API,API REST
+Google Cloud,GCP
+Google Cloud Platform,GCP
+Microsoft Azure,Azure
+Amazon Web Services,AWS
+Qlik,Qlik Sense
+QlikSense,Qlik Sense
+Model Context Protocol,MCP
+Agents LLM,Agents IA
+AI Agents,Agents IA
+ElasticSearch,Elasticsearch
+Large Language Models,LLM
+LLMs,LLM
+Natural Language Processing,NLP
+Sklearn,scikit-learn
+Scikit-Learn,scikit-learn
+Postgres,PostgreSQL
+MS SQL Server,SQL Server
+Microsoft Power BI,Power BI
+PowerBI,Power BI
+Microsoft Excel,Excel
+Microsoft Fabric,Microsoft Fabric
+Data visualization,Data visualisation
+K8s,Kubernetes
