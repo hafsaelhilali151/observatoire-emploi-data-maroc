@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 // Appels à l'API FastAPI. Les filtres vides ne sont pas envoyés.
 export async function getJSON(route, params = {}) {
   const qs = new URLSearchParams(
@@ -8,6 +10,20 @@ export async function getJSON(route, params = {}) {
   return res.json()
 }
 
+// Hook : recharge automatiquement quand la route ou les paramètres changent
+export function useApi(route, params = {}) {
+  const [etat, setEtat] = useState({ data: null, erreur: null })
+  const cle = JSON.stringify(params)
+  useEffect(() => {
+    let actif = true
+    getJSON(route, JSON.parse(cle))
+      .then((data) => actif && setEtat({ data, erreur: null }))
+      .catch((e) => actif && setEtat({ data: null, erreur: e.message }))
+    return () => { actif = false }
+  }, [route, cle])
+  return etat
+}
+
 // Libellés lisibles pour les codes stockés en base
 export const NIVEAUX = {
   stage: 'Stage',
@@ -16,10 +32,23 @@ export const NIVEAUX = {
   senior: 'Senior (6 ans et +)',
   non_precise: 'Non précisé',
 }
+export const NIVEAUX_COURTS = {
+  stage: 'Stage', junior: 'Junior', confirme: 'Confirmé', senior: 'Senior', non_precise: 'Non précisé',
+}
 export const ORDRE_NIVEAUX = ['stage', 'junior', 'confirme', 'senior', 'non_precise']
 
 const moisFmt = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: '2-digit' })
 export const formatMois = (iso) => moisFmt.format(new Date(`${iso}T00:00:00`))
 
+const jourFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+export const formatJour = (iso) => jourFmt.format(new Date(`${iso.slice(0, 10)}T00:00:00`))
+
+const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+export const formatDate = (iso) => dateFmt.format(new Date(iso.length === 10 ? `${iso}T00:00:00` : iso))
+
 const pctFmt = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 0 })
 export const formatPct = (x) => pctFmt.format(x)
+
+export const PETIT_ECHANTILLON = 10
+export const SERIES = ['--series-1', '--series-2', '--series-3', '--series-4',
+  '--series-5', '--series-6', '--series-7', '--series-8']

@@ -22,6 +22,22 @@
   --series-7: #6250d6;
   --series-8: #e34948;
   --series-muted: #c3c2b7;
+  /* Barre latérale et carte mise en avant (rampe bleue) */
+  --sidebar-bg: #104281;
+  --sidebar-text: #cde2fb;
+  --sidebar-muted: #86b6ef;
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-actif: #2a78d6;
+  --accent-bg: #2a78d6;
+  --accent-text-2: #e6f0fd;
+  /* Évolutions : hausse / baisse (accompagnées d'une flèche, jamais la couleur seule) */
+  --delta-up: #006300;
+  --delta-down: #b42727;
+  /* Badges de niveau : bleu de plus en plus soutenu (ordre stage -> senior) */
+  --niv-1-bg: #e8f1fd; --niv-1-text: #1c5cab;
+  --niv-2-bg: #cde2fb; --niv-2-text: #184f95;
+  --niv-3-bg: #9ec5f4; --niv-3-text: #0d366b;
+  --niv-4-bg: #2a78d6; --niv-4-text: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -47,6 +63,19 @@
     --series-7: #9085e9;
     --series-8: #e66767;
     --series-muted: #52514e;
+    --sidebar-bg: #141413;
+    --sidebar-text: #c3c2b7;
+    --sidebar-muted: #898781;
+    --sidebar-hover: rgba(255, 255, 255, 0.06);
+    --sidebar-actif: #256abf;
+    --accent-bg: #256abf;
+    --accent-text-2: #cde2fb;
+    --delta-up: #0ca30c;
+    --delta-down: #e66767;
+    --niv-1-bg: #16263a; --niv-1-text: #9ec5f4;
+    --niv-2-bg: #184f95; --niv-2-text: #e6f0fd;
+    --niv-3-bg: #256abf; --niv-3-text: #ffffff;
+    --niv-4-bg: #3987e5; --niv-4-text: #0b0b0b;
   }
 }
 
@@ -72,6 +101,19 @@
   --series-7: #9085e9;
   --series-8: #e66767;
   --series-muted: #52514e;
+  --sidebar-bg: #141413;
+  --sidebar-text: #c3c2b7;
+  --sidebar-muted: #898781;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-actif: #256abf;
+  --accent-bg: #256abf;
+  --accent-text-2: #cde2fb;
+  --delta-up: #0ca30c;
+  --delta-down: #e66767;
+  --niv-1-bg: #16263a; --niv-1-text: #9ec5f4;
+  --niv-2-bg: #184f95; --niv-2-text: #e6f0fd;
+  --niv-3-bg: #256abf; --niv-3-text: #ffffff;
+  --niv-4-bg: #3987e5; --niv-4-text: #0b0b0b;
 }
 
 * { box-sizing: border-box; }

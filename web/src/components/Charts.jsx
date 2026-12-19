@@ -1,9 +1,46 @@
 import {
-  Bar, BarChart, CartesianGrid, LabelList, Legend, Line, LineChart,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, Legend, Line, LineChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis, Cell,
 } from 'recharts'
 import ChartTooltip from './ChartTooltip.jsx'
-import { formatMois, formatPct, NIVEAUX, ORDRE_NIVEAUX } from '../api.js'
+import { formatJour, formatMois, formatPct, NIVEAUX, ORDRE_NIVEAUX } from '../api.js'
+
+/* Postes par semaine : aire avec dégradé (une seule série -> pas de légende, le titre la nomme) */
+export function AireSemaines({ data, hauteur = 240 }) {
+  return (
+    <ResponsiveContainer width="100%" height={hauteur}>
+      <AreaChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+        <defs>
+          <linearGradient id="degrade-semaines" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--series-1)" stopOpacity={0.28} />
+            <stop offset="100%" stopColor="var(--series-1)" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid vertical={false} stroke="var(--grid)" />
+        <XAxis dataKey="semaine" tickFormatter={formatJour} {...AXIS} tickLine={false} minTickGap={16} />
+        <YAxis allowDecimals={false} {...AXIS} tickLine={false} axisLine={false} />
+        <Tooltip
+          cursor={{ stroke: 'var(--axis)', strokeWidth: 1 }}
+          content={<ChartTooltip formatLabel={(s) => `Semaine du ${formatJour(s)}`} formatValue={(v) => `${v} postes`} />}
+        />
+        <Area type="monotone" dataKey="nb_postes" name="Postes publiés" stroke="var(--series-1)" strokeWidth={2}
+          fill="url(#degrade-semaines)" dot={false}
+          activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--surface)', fill: 'var(--series-1)' }} />
+      </AreaChart>
+    </ResponsiveContainer>
+  )
+}
+
+/* Mini-courbe pour une tuile (pas d'axes : c'est une tendance, pas une mesure) */
+export function Sparkline({ data, cle = 'nb_postes', couleur = 'var(--series-1)' }) {
+  return (
+    <ResponsiveContainer width="100%" height={48}>
+      <LineChart data={data} margin={{ top: 6, right: 4, left: 4, bottom: 2 }}>
+        <Line type="monotone" dataKey={cle} stroke={couleur} strokeWidth={2} dot={false} isAnimationActive={false} />
+      </LineChart>
+    </ResponsiveContainer>
+  )
+}
 
 const AXIS = { stroke: 'var(--axis)', tick: { fill: 'var(--text-muted)', fontSize: 12 } }
 const BAR_RADIUS_H = [0, 4, 4, 0] // extrémité arrondie côté valeur, base droite sur l'axe

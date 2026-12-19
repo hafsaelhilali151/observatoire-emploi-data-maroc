@@ -31,12 +31,14 @@ def query(sql: str, params: dict | None = None) -> list[dict]:
         return cur.fetchall()
 
 
-def filtres_sql(famille: str | None, niveau: str | None, ville: str | None) -> tuple[str, dict]:
-    """Construit un WHERE paramétré (jamais de concaténation de valeurs -> pas d'injection SQL)."""
+def filtres_sql(famille: str | None, niveau: str | None, ville: str | None,
+                alias: str = "") -> tuple[str, dict]:
+    """Construit un WHERE paramétré (jamais de concaténation de valeurs -> pas d'injection SQL).
+    `alias` préfixe les colonnes (ex : "f." quand la table est aliasée dans une jointure)."""
     conditions, params = ["true"], {}
     for col, val in (("famille", famille), ("niveau", niveau), ("ville", ville)):
         if val:
-            conditions.append(f"{col} = %({col})s")
+            conditions.append(f"{alias}{col} = %({col})s")
             params[col] = val
     return " and ".join(conditions), params
 
@@ -158,10 +160,17 @@ def niveaux(famille: str | None = Famille, ville: str | None = Ville):
 
 @app.get("/api/postes")
 def postes(famille: str | None = Famille, niveau: str | None = Niveau,
-           ville: str | None = Ville, limit: int = Query(20, ge=1, le=100)):
-    """Dernières offres correspondant aux filtres (avec lien vers l'annonce)."""
+           ville: str | None = Ville, q: str | None = Query(None, description="recherche libre"),
+           limit: int = Query(20, ge=1, le=100)):
+    """Dernières offres correspondant aux filtres et à la recherche (titre, entreprise, compétence)."""
     where, params = filtres_sql(famille, niveau, ville)
-    return query(
+    if q:
+        where += f"""
+          and (titre ilike %(q)s or entreprise ilike %(q)s
+               or posting_id in (select posting_id from {MARTS}.fct_postes_competences
+                                 where competence ilike %(q)s))"""
+        params["q"] = f"%{q.strip()}%"
+    rows = query(
         f"""
         select posting_id, titre, entreprise, famille, niveau, experience_min_ans,
                string_agg(ville, ', ' order by ville) as villes, publie_le::date as publie_le, url
@@ -171,4 +180,92 @@ def postes(famille: str | None = Famille, niveau: str | None = Niveau,
         limit %(limit)s
         """,
         {**params, "limit": limit},
+    )
+    # compétences de chaque poste (pour l'affichage en "badges")
+    if rows:
+        comp = query(
+            f"""select posting_id, array_agg(distinct competence order by competence) as competences
+                from {MARTS}.fct_postes_competences where posting_id = any(%(ids)s) group by 1""",
+            {"ids": [r["posting_id"] for r in rows]},
+        )
+        par_id = {c["posting_id"]: c["competences"] for c in comp}
+        for r in rows:
+            r["competences"] = par_id.get(r["posting_id"], [])
+    return rows
+
+
+@app.get("/api/semaines")
+def semaines(famille: str | None = Famille, niveau: str | None = Niveau,
+             ville: str | None = Ville, nb: int = Query(12, ge=4, le=52)):
+    """Nombre de postes publiés par semaine (semaines vides incluses, à 0)."""
+    where, params = filtres_sql(famille, niveau, ville, alias="f.")
+    params["nb"] = nb
+    return query(
+        f"""
+        with derniere as (select date_trunc('week', max(publie_le))::date as s from {MARTS}.fct_postes),
+        semaines as (
+            select generate_series(s - make_interval(weeks => %(nb)s - 1), s, interval '1 week')::date as semaine
+            from derniere
+        )
+        select s.semaine, count(distinct f.posting_id) as nb_postes
+        from semaines s
+        left join {MARTS}.fct_postes f
+          on date_trunc('week', f.publie_le)::date = s.semaine and {where}
+        group by 1 order by 1
+        """,
+        params,
+    )
+
+
+@app.get("/api/familles")
+def familles(niveau: str | None = Niveau, ville: str | None = Ville,
+             top: int = Query(4, ge=1, le=6)):
+    """Répartition par famille de poste : les `top` premières + 'Autres familles'."""
+    where, params = filtres_sql(None, niveau, ville)
+    rows = query(
+        f"""select famille, count(distinct posting_id) as nb_postes
+            from {MARTS}.fct_postes where {where} group by 1 order by 2 desc, 1""",
+        params,
+    )
+    tete, reste = rows[:top], rows[top:]
+    if reste:
+        tete.append({"famille": "Autres familles", "nb_postes": sum(r["nb_postes"] for r in reste)})
+    return tete
+
+
+@app.get("/api/variations")
+def variations(famille: str | None = Famille, niveau: str | None = Niveau,
+               ville: str | None = Ville, top: int = Query(8, ge=1, le=20)):
+    """Top compétences du dernier mois et évolution de leur part vs le mois précédent (en points)."""
+    where, params = filtres_sql(famille, niveau, ville)
+    params["top"] = top
+    return query(
+        f"""
+        with m as (select max(mois_publication) as courant,
+                          (max(mois_publication) - interval '1 month')::date as precedent
+                   from {MARTS}.fct_postes),
+        totaux as (
+            select mois_publication as mois, count(distinct posting_id) as total
+            from {MARTS}.fct_postes, m
+            where {where} and mois_publication in (m.courant, m.precedent) group by 1
+        ),
+        comp as (
+            select mois_publication as mois, competence, count(distinct posting_id) as n
+            from {MARTS}.fct_postes_competences, m
+            where {where} and mois_publication in (m.courant, m.precedent) group by 1, 2
+        )
+        select c.competence,
+               c.n as nb_postes,
+               round(c.n::numeric / tc.total, 3)::float as part,
+               round(coalesce(p.n, 0)::numeric / nullif(tp.total, 0), 3)::float as part_precedente,
+               tc.total as total_mois
+        from m
+        join comp c on c.mois = m.courant
+        join totaux tc on tc.mois = m.courant
+        left join comp p on p.mois = m.precedent and p.competence = c.competence
+        left join totaux tp on tp.mois = m.precedent
+        order by c.n desc, c.competence
+        limit %(top)s
+        """,
+        params,
     )
