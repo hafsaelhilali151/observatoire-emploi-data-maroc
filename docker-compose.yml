@@ -8,6 +8,37 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data          # les données survivent aux redémarrages
       - ./sql:/docker-entrypoint-initdb.d        # nos .sql sont exécutés au 1er démarrage
+    healthcheck:                                 # Airflow attend que la base soit prête
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  airflow:
+    build: ./airflow                             # image Airflow + dépendances du pipeline
+    container_name: observatoire_airflow
+    command: standalone                          # scheduler + interface web + dag-processor dans 1 conteneur
+    env_file: .env                               # clés et identifiants (jamais dans le code)
+    environment:
+      POSTGRES_HOST: postgres                    # dans Docker, la base s'appelle "postgres", pas "localhost"
+      PYTHONPATH: /opt/project
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Africa/Casablanca
+      # Développement local uniquement : pas d'écran de connexion (port ouvert sur 127.0.0.1 seulement)
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./scraper:/opt/project/scraper
+      - ./extraction:/opt/project/extraction
+      - ./dbt:/opt/project/dbt
+      - airflow-logs:/opt/airflow/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   pgdata:
+  airflow-logs:
