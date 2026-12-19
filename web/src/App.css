@@ -1,0 +1,151 @@
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.entete h1 { font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+.sous-titre { margin: 4px 0 0; color: var(--text-secondary); }
+
+/* Chiffres clés */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.kpi-valeur { font-size: 30px; font-weight: 650; line-height: 1.1; }
+.kpi-texte { font-size: 22px; padding: 4px 0 2px; }
+.kpi-libelle { color: var(--text-secondary); margin-top: 4px; }
+.kpi-detail { color: var(--text-muted); font-size: 12px; }
+
+/* Filtres : une seule ligne au-dessus des graphiques */
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.select { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+.select select {
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  min-width: 180px;
+}
+.reset {
+  font: inherit;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.reset:hover { background: var(--hover); }
+.echantillon { color: var(--text-secondary); padding: 7px 0; }
+.echantillon.faible {
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+/* Cartes et grille */
+.grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+.carte.large { grid-column: 1 / -1; }
+.carte h2 { font-size: 15px; margin: 0; }
+.note { margin: 2px 0 12px; color: var(--text-muted); font-size: 12px; }
+
+.note.couverture { margin: 8px 0 0; }
+
+.vide, .alerte {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 24px;
+  color: var(--text-secondary);
+}
+
+/* Infobulle */
+.tooltip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  min-width: 140px;
+}
+.tooltip-title { color: var(--text-primary); font-weight: 600; margin-bottom: 4px; }
+.tooltip-row { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+.tooltip-name { flex: 1; }
+.tooltip-value { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.swatch { width: 10px; height: 2px; border-radius: 1px; }
+
+/* Tableau */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-size: 12px;
+  border-bottom: 1px solid var(--grid);
+  padding: 6px 8px;
+}
+td { border-bottom: 1px solid var(--grid); padding: 8px; vertical-align: top; }
+tbody tr:hover { background: var(--hover); }
+td a { text-decoration: none; font-weight: 500; }
+td a:hover { text-decoration: underline; }
+.famille { color: var(--text-muted); font-size: 12px; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Emplacement du futur chatbot */
+.chatbot-bientot { display: flex; gap: 8px; }
+.chatbot-bientot input {
+  flex: 1;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--text-muted);
+}
+.chatbot-bientot button {
+  font: inherit;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: var(--series-muted);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 860px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grille { grid-template-columns: 1fr; }
+  .select select { min-width: 0; width: 100%; }
+  .select { flex: 1 1 140px; }
+}
