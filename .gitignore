@@ -11,3 +11,6 @@ dbt/.user.yml
 
 # Config locale des outils
 .claude/
+
+# Cache du modele d embeddings
+.cache/

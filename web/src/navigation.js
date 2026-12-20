@@ -6,6 +6,6 @@ export const PAGES = [
   { id: 'competences', titre: 'Compétences', icone: Code2 },
   { id: 'villes', titre: 'Villes', icone: MapPin },
   { id: 'offres', titre: 'Offres', icone: Briefcase },
-  { id: 'assistant', titre: 'Assistant IA', icone: MessageSquare, badge: 'bientôt' },
+  { id: 'assistant', titre: 'Assistant IA', icone: MessageSquare, badge: 'RAG' },
   { id: 'methodo', titre: 'Méthodologie', icone: BookOpen },
 ]

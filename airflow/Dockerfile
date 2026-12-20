@@ -5,7 +5,11 @@ FROM apache/airflow:3.0.2
 #    On ré-épingle apache-airflow pour que pip ne puisse pas le mettre à jour par accident.
 RUN pip install --no-cache-dir \
       "apache-airflow==3.0.2" \
-      requests beautifulsoup4 "psycopg[binary]" python-dotenv anthropic pydantic
+      requests beautifulsoup4 "psycopg[binary]" python-dotenv anthropic pydantic \
+      fastembed pgvector
+
+# Dossier du cache du modèle d'embeddings (un volume Docker y est monté : téléchargé une seule fois)
+RUN mkdir -p /home/airflow/.cache/fastembed
 
 # 2) dbt dans un environnement Python SÉPARÉ : ses dépendances entrent en conflit
 #    avec celles d'Airflow. Les tâches l'appellent via /home/airflow/dbt-venv/bin/dbt.

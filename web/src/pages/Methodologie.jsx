@@ -5,6 +5,8 @@ const ETAPES = [
   ['Stockage', 'PostgreSQL : les articles bruts sont conservés tels quels (schéma raw), selon le principe ELT.'],
   ['Extraction IA', 'Claude Haiku lit chaque annonce et renvoie un JSON (poste, ville, niveau, expérience, compétences), validé par Pydantic. Une annonce peut contenir plusieurs postes.'],
   ['Transformation', 'dbt : nettoyage, normalisation des compétences (référentiel), tables de faits et chiffres clés, 34 tests de qualité.'],
+  ['Orchestration', 'Airflow lance chaque jour à 7h : collecte → extraction LLM → dbt + indexation, avec reprises automatiques. Chaque étape est idempotente.'],
+  ['Assistant (RAG)', 'Chaque poste est vectorisé par un modèle multilingue local (pgvector). Une question est traitée en 4 temps : filtres détectés par règles, chiffres calculés en SQL, offres proches trouvées par similarité, réponse rédigée par Claude (LangChain) en citant ses sources.'],
   ['Restitution', 'API FastAPI en lecture seule sur les tables finales, dashboard React + Recharts.'],
 ]
 

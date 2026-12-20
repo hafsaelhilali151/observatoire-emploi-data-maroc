@@ -21,6 +21,7 @@ services:
     environment:
       POSTGRES_HOST: postgres                    # dans Docker, la base s'appelle "postgres", pas "localhost"
       PYTHONPATH: /opt/project
+      FASTEMBED_CACHE: /home/airflow/.cache/fastembed
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
@@ -34,7 +35,9 @@ services:
       - ./scraper:/opt/project/scraper
       - ./extraction:/opt/project/extraction
       - ./dbt:/opt/project/dbt
+      - ./rag:/opt/project/rag
       - airflow-logs:/opt/airflow/logs
+      - fastembed-cache:/home/airflow/.cache/fastembed
     depends_on:
       postgres:
         condition: service_healthy
@@ -42,3 +45,4 @@ services:
 volumes:
   pgdata:
   airflow-logs:
+  fastembed-cache:

@@ -10,6 +10,17 @@ export async function getJSON(route, params = {}) {
   return res.json()
 }
 
+export async function postJSON(route, body) {
+  const res = await fetch(`/api${route}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.detail ?? `HTTP ${res.status}`)
+  return data
+}
+
 // Hook : recharge automatiquement quand la route ou les paramètres changent
 export function useApi(route, params = {}) {
   const [etat, setEtat] = useState({ data: null, erreur: null })

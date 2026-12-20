@@ -6,9 +6,10 @@ Les calculs lourds sont faits par dbt ; l'API ne fait que filtrer et agréger.
 Lancer avec :  uvicorn api.main:app --reload --port 8000
 Documentation interactive :  http://localhost:8000/docs
 """
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from psycopg.rows import dict_row
+from pydantic import BaseModel, Field
 
 from scraper.db import get_conn
 
@@ -18,7 +19,7 @@ app = FastAPI(title="Observatoire de l'emploi Data/IA au Maroc", version="0.1.0"
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 
@@ -269,3 +270,21 @@ def variations(famille: str | None = Famille, niveau: str | None = Niveau,
         """,
         params,
     )
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+@app.post("/api/chat")
+def chat(body: Question):
+    """Chatbot RAG : filtres par règles + chiffres dbt + offres proches (pgvector) + réponse de Claude.
+
+    Import différé : le modèle d'embeddings (~220 Mo) n'est chargé qu'au premier appel.
+    """
+    from rag.chatbot import repondre
+
+    try:
+        return repondre(body.question.strip())
+    except Exception as e:  # API Claude indisponible, base arrêtée...
+        raise HTTPException(status_code=503, detail=f"Assistant indisponible : {type(e).__name__}") from e
