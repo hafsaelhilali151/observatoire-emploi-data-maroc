@@ -23,7 +23,7 @@ export function AireSemaines({ data, hauteur = 240 }) {
           cursor={{ stroke: 'var(--axis)', strokeWidth: 1 }}
           content={<ChartTooltip formatLabel={(s) => `Semaine du ${formatJour(s)}`} formatValue={(v) => `${v} postes`} />}
         />
-        <Area type="monotone" dataKey="nb_postes" name="Postes publiés" stroke="var(--series-1)" strokeWidth={2}
+        <Area isAnimationActive={ANIMER} type="monotone" dataKey="nb_postes" name="Postes publiés" stroke="var(--series-1)" strokeWidth={2}
           fill="url(#degrade-semaines)" dot={false}
           activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--surface)', fill: 'var(--series-1)' }} />
       </AreaChart>
@@ -41,6 +41,9 @@ export function Sparkline({ data, cle = 'nb_postes', couleur = 'var(--series-1)'
     </ResponsiveContainer>
   )
 }
+
+// Accessibilité : pas d'animation si le système demande de réduire les mouvements
+const ANIMER = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
 
 const AXIS = { stroke: 'var(--axis)', tick: { fill: 'var(--text-muted)', fontSize: 12 } }
 const BAR_RADIUS_H = [0, 4, 4, 0] // extrémité arrondie côté valeur, base droite sur l'axe
@@ -65,7 +68,7 @@ export function TopCompetences({ data, total }) {
           cursor={{ fill: 'var(--hover)' }}
           content={<ChartTooltip formatValue={(v, p) => `${v} postes sur ${total} (${formatPct(p.part)})`} />}
         />
-        <Bar dataKey="nb_postes" name="Postes" fill="var(--series-1)" radius={BAR_RADIUS_H} barSize={14}>
+        <Bar isAnimationActive={ANIMER} dataKey="nb_postes" name="Postes" fill="var(--series-1)" radius={BAR_RADIUS_H} barSize={14}>
           <LabelList dataKey="libelle" content={valeurADroite} />
         </Bar>
       </BarChart>
@@ -98,7 +101,7 @@ export function Tendances({ data, couleurDe }) {
         <Legend verticalAlign="top" align="left" iconType="plainline" height={32}
           formatter={(v) => <span style={{ color: 'var(--text-secondary)' }}>{v}</span>} />
         {competences.map((c) => (
-          <Line key={c} dataKey={c} name={c} stroke={couleurDe(c)} strokeWidth={2}
+          <Line isAnimationActive={ANIMER} key={c} dataKey={c} name={c} stroke={couleurDe(c)} strokeWidth={2}
             dot={{ r: 4, strokeWidth: 2, stroke: 'var(--surface)', fill: couleurDe(c) }}
             activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--surface)' }} />
         ))}
@@ -118,7 +121,7 @@ export function Villes({ data }) {
         <XAxis type="number" hide allowDecimals={false} />
         <YAxis type="category" dataKey="ville" width={100} {...AXIS} tickLine={false} axisLine={false} />
         <Tooltip cursor={{ fill: 'var(--hover)' }} content={<ChartTooltip formatValue={(v) => `${v} postes`} />} />
-        <Bar dataKey="nb_postes" name="Postes" radius={BAR_RADIUS_H} barSize={14}>
+        <Bar isAnimationActive={ANIMER} dataKey="nb_postes" name="Postes" radius={BAR_RADIUS_H} barSize={14}>
           {rows.map((r) => (
             <Cell key={r.ville}
               fill={['Autres villes', 'Non précisée'].includes(r.ville) ? 'var(--series-muted)' : 'var(--series-1)'} />
@@ -140,7 +143,7 @@ export function Niveaux({ data }) {
         <XAxis type="number" hide allowDecimals={false} />
         <YAxis type="category" dataKey="libelle" width={140} {...AXIS} tickLine={false} axisLine={false} />
         <Tooltip cursor={{ fill: 'var(--hover)' }} content={<ChartTooltip formatValue={(v) => `${v} postes`} />} />
-        <Bar dataKey="nb_postes" name="Postes" radius={BAR_RADIUS_H} barSize={14}>
+        <Bar isAnimationActive={ANIMER} dataKey="nb_postes" name="Postes" radius={BAR_RADIUS_H} barSize={14}>
           {rows.map((r) => (
             <Cell key={r.niveau} fill={r.niveau === 'non_precise' ? 'var(--series-muted)' : 'var(--series-1)'} />
           ))}
