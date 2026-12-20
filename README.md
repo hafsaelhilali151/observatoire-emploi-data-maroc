@@ -116,7 +116,7 @@ Pourquoi hybride : la recherche vectorielle trouve des exemples mais **compte ma
 
 ## Lancer le projet
 
-**Prérequis :** Docker Desktop, Python 3.13, Node.js 20+, une clé API Anthropic.
+**Prérequis :** Docker Desktop, Python 3.13, Node.js 24+, une clé API Anthropic.
 
 ```bash
 # 1. Configuration
