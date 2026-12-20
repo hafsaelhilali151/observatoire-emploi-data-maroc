@@ -45,7 +45,7 @@ def main() -> None:
             """
         )
         colonnes = [c.name for c in cur.description]
-        postes = [dict(zip(colonnes, r)) for r in cur.fetchall()]
+        postes = [dict(zip(colonnes, r, strict=True)) for r in cur.fetchall()]
         print(f"{len(postes)} postes à indexer avec {MODELE}")
         if not postes:
             return
@@ -56,7 +56,7 @@ def main() -> None:
             c.executemany(
                 "insert into rag.posting_embeddings (posting_id, contenu, embedding, modele) "
                 "values (%s, %s, %s, %s) on conflict (posting_id) do nothing",
-                [(p["id"], txt, vec, MODELE) for p, txt, vec in zip(postes, contenus, vecteurs)],
+                [(p["id"], txt, vec, MODELE) for p, txt, vec in zip(postes, contenus, vecteurs, strict=True)],
             )
         conn.commit()
         print(f"Terminé : {len(postes)} postes indexés")

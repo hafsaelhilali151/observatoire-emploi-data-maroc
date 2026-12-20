@@ -117,7 +117,7 @@ def main(limit: int, retry_errors: bool) -> None:
         print(f"{len(offers)} articles à traiter avec {MODEL}")
 
         for row in offers:
-            offer = dict(zip(["id", "title", "categories", "location_raw", "description"], row))
+            offer = dict(zip(["id", "title", "categories", "location_raw", "description"], row, strict=True))
             try:
                 result, usage = extract(client, offer)
                 save(conn, offer["id"], result, usage)
@@ -127,7 +127,7 @@ def main(limit: int, retry_errors: bool) -> None:
                 familles = ", ".join(p.famille for p in result.postes)
                 print(f"  [ok] #{offer['id']} -> {len(result.postes)} poste(s) : {familles}")
             except anthropic.AuthenticationError:
-                raise SystemExit("Clé API invalide : vérifie ANTHROPIC_API_KEY dans .env")
+                raise SystemExit("Clé API invalide : vérifie ANTHROPIC_API_KEY dans .env") from None
             except Exception as e:  # validation Pydantic, refus, erreur réseau...
                 conn.rollback()
                 with conn.cursor() as cur:

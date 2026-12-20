@@ -1,5 +1,7 @@
 # Observatoire de l'emploi Data/IA au Maroc
 
+[![CI](https://github.com/hafsaelhilali151/observatoire-emploi-data-maroc/actions/workflows/ci.yml/badge.svg)](https://github.com/hafsaelhilali151/observatoire-emploi-data-maroc/actions/workflows/ci.yml)
+
 Plateforme qui **collecte chaque jour les offres d'emploi Data/IA publiées au Maroc**, les **structure avec un LLM**, calcule les **tendances du marché** (compétences, villes, niveaux) et propose un **assistant RAG** qui répond à des questions comme :
 
 > *« Quelles compétences pour un Data Engineer junior à Casablanca ? »*
@@ -18,6 +20,8 @@ Plateforme qui **collecte chaque jour les offres d'emploi Data/IA publiées au M
 | Coût de l'extraction LLM | **≈ 0,33 $** pour tout le corpus (Claude Haiku 5.5) |
 | Fidélité de l'extraction | **100 %** des villes et **95 %** des compétences retrouvées dans le texte source |
 | Tests de données (dbt) | **34**, exécutés à chaque run du pipeline |
+| Tests de code (pytest) | **31** (contrat Pydantic, parsing du scraper, filtres du RAG, API) |
+| Intégration continue | GitHub Actions : lint + tests Python, dbt sur une base neuve, lint + build du front |
 | Pipeline | quotidien (Airflow), **idempotent** : 0 doublon et 0 appel LLM quand rien n'est nouveau |
 
 ---
@@ -132,6 +136,10 @@ python -m extraction.extract --limit 300
 python -m rag.indexer
 cd dbt && dotenv -f ../.env run -- dbt build --profiles-dir . && cd ..
 
+# Tests et lint
+pip install -r requirements-dev.txt
+pytest -q && ruff check .
+
 # 5. API (terminal 1) et dashboard (terminal 2)
 uvicorn api.main:app --reload --reload-dir api --reload-dir rag --port 8000
 npm --prefix web install && npm --prefix web run dev     # http://localhost:5173
@@ -150,5 +158,7 @@ npm --prefix web install && npm --prefix web run dev     # http://localhost:5173
 ├── web/            dashboard React + Recharts
 ├── airflow/        Dockerfile et DAG quotidien
 ├── sql/            migrations (schémas raw, enriched, rag, base airflow)
+├── tests/          tests pytest (sans base ni appel réseau)
+├── .github/        CI GitHub Actions
 └── docker-compose.yml
 ```

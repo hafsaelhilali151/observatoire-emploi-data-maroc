@@ -135,7 +135,7 @@ def rechercher(question: str, filtres: dict, k: int = NB_SOURCES) -> list[dict]:
             {**params, "v": vecteur, "k": k},
         ).fetchall()
     cols = ["contenu", "titre", "entreprise", "url", "publie_le", "distance"]
-    return [dict(zip(cols, r)) for r in rows]
+    return [dict(zip(cols, r, strict=True)) for r in rows]
 
 
 def rechercher_avec_repli(question: str, filtres: dict) -> tuple[list[dict], dict]:
