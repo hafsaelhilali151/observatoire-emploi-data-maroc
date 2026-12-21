@@ -1,4 +1,4 @@
-"""DAG quotidien de l'observatoire : scraping -> extraction LLM -> dbt + indexation RAG.
+"""DAG quotidien de l'observatoire : scraping -> extraction LLM -> dbt + indexation RAG + notification.
 
 Chaque étape est IDEMPOTENTE (on peut la relancer sans créer de doublon) :
 - scraping   : ON CONFLICT (url) DO NOTHING, et les URLs déjà en base ne sont pas re-téléchargées
@@ -65,5 +65,12 @@ with DAG(
         execution_timeout=timedelta(minutes=30),
     )
 
-    # dbt et l'indexation ne dépendent pas l'un de l'autre : ils tournent en parallèle
-    scraper >> extraction >> reprise_erreurs >> [dbt_build, indexation_rag]
+    notification = BashOperator(
+        task_id="notification_telegram",
+        # résumé des nouvelles offres juniors/stages Data/IA (jamais deux fois la même offre)
+        bash_command=f"cd {PROJET} && python -m notifications.nouvelles_offres",
+        execution_timeout=timedelta(minutes=10),
+    )
+
+    # dbt, l'indexation et la notification ne dépendent pas les uns des autres : ils tournent en parallèle
+    scraper >> extraction >> reprise_erreurs >> [dbt_build, indexation_rag, notification]

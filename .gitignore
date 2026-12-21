@@ -14,3 +14,6 @@ dbt/.user.yml
 
 # Cache du modele d embeddings
 .cache/
+
+# Documents personnels de preparation aux entretiens
+preparation/

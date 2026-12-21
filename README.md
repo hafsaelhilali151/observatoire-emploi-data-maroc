@@ -20,7 +20,7 @@ Plateforme qui **collecte chaque jour les offres d'emploi Data/IA publiées au M
 | Coût de l'extraction LLM | **≈ 0,33 $** pour tout le corpus (Claude Haiku 5.5) |
 | Fidélité de l'extraction | **100 %** des villes et **95 %** des compétences retrouvées dans le texte source |
 | Tests de données (dbt) | **34**, exécutés à chaque run du pipeline |
-| Tests de code (pytest) | **31** (contrat Pydantic, parsing du scraper, filtres du RAG, API) |
+| Tests de code (pytest) | **37** (contrat Pydantic, parsing du scraper, filtres du RAG, API, notifications) |
 | Intégration continue | GitHub Actions : lint + tests Python, dbt sur une base neuve, lint + build du front |
 | Pipeline | quotidien (Airflow), **idempotent** : 0 doublon et 0 appel LLM quand rien n'est nouveau |
 
@@ -73,7 +73,8 @@ Tout le stockage est dans **un seul PostgreSQL**, organisé en couches :
 
 ```
 scraper_dreamjob → extraction_llm → reprise_erreurs_llm → ┬→ dbt_build
-                                                         └→ indexation_rag
+                                                         ├→ indexation_rag
+                                                         └→ notification_telegram
 ```
 - Tous les jours à 7h (Africa/Casablanca), 2 reprises automatiques, `max_active_runs=1`, plafond d'articles envoyés au LLM.
 - dbt tourne dans un **environnement Python séparé** dans l'image (conflits de dépendances avec Airflow).
@@ -100,6 +101,10 @@ Une question est traitée en 4 temps :
 4. **Réponse rédigée par Claude** (LangChain) à partir de ces seules données, avec citations `[1]`, `[2]`…
 
 Pourquoi hybride : la recherche vectorielle trouve des exemples mais **compte mal** — les chiffres viennent du SQL. Les embeddings sont calculés **en local** (modèle multilingue via fastembed) : aucun coût, données qui restent sur la machine.
+
+### 7. Alertes Telegram — [`notifications/`](notifications/)
+
+Chaque matin, après la collecte, un résumé des **nouvelles offres juniors et stages Data/IA** est envoyé sur Telegram (titre, entreprise, ville, niveau, compétences, lien). Filtres configurables dans `.env`, offres de moins de 30 jours uniquement, **jamais deux fois la même offre** (table `notifications.offres_envoyees`), et aucun message quand rien n'est nouveau.
 
 ---
 
@@ -154,6 +159,7 @@ npm --prefix web install && npm --prefix web run dev     # http://localhost:5173
 ├── extraction/     extraction LLM + schémas Pydantic
 ├── dbt/            modèles staging / intermediate / marts, seed, tests
 ├── rag/            embeddings, indexation pgvector, chaîne RAG
+├── notifications/  résumé quotidien des nouvelles offres sur Telegram
 ├── api/            API FastAPI
 ├── web/            dashboard React + Recharts
 ├── airflow/        Dockerfile et DAG quotidien

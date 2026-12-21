@@ -36,6 +36,7 @@ services:
       - ./extraction:/opt/project/extraction
       - ./dbt:/opt/project/dbt
       - ./rag:/opt/project/rag
+      - ./notifications:/opt/project/notifications
       - airflow-logs:/opt/airflow/logs
       - fastembed-cache:/home/airflow/.cache/fastembed
     depends_on:
