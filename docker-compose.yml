@@ -2,6 +2,7 @@ services:
   postgres:
     image: pgvector/pgvector:pg16      # Postgres 16 + extension pgvector (utile en phase 5)
     container_name: observatoire_db
+    restart: unless-stopped                      # redémarre tout seul avec Docker (au démarrage du PC)
     env_file: .env
     ports:
       - "5432:5432"
@@ -16,6 +17,7 @@ services:
   airflow:
     build: ./airflow                             # image Airflow + dépendances du pipeline
     container_name: observatoire_airflow
+    restart: unless-stopped                      # au démarrage du PC, Airflow rattrape la collecte du jour
     command: standalone                          # scheduler + interface web + dag-processor dans 1 conteneur
     env_file: .env                               # clés et identifiants (jamais dans le code)
     environment:
@@ -26,7 +28,7 @@ services:
       POSTGRES_USER: ${NEON_USER}
       POSTGRES_PASSWORD: ${NEON_PASSWORD}
       POSTGRES_DB: ${NEON_DB}
-      PGSSLMODE: require
+      POSTGRES_SSLMODE: require             # chiffrement pour Neon uniquement (pas pour la base Airflow locale)
       PYTHONPATH: /opt/project
       FASTEMBED_CACHE: /home/airflow/.cache/fastembed
       AIRFLOW__CORE__EXECUTOR: LocalExecutor

@@ -192,7 +192,7 @@ def completer(conn, limite: int = MAX_COMPLETIONS) -> int:
     return faites
 
 
-def main(max_pages: int) -> None:
+def main(max_pages: int, tolerer_refus: bool = False) -> None:
     with get_conn() as conn:
         try:
             new, skipped, errors = collecter_pages(conn, max_pages)
@@ -200,8 +200,16 @@ def main(max_pages: int) -> None:
         except AccesRefuse:
             conn.rollback()
             print("Le site refuse l'accès aux pages (403) : repli sur le flux RSS.")
-            new, skipped = collecter_flux(conn)
-            print(f"Flux RSS : {new} nouvelles (résumé), {skipped} déjà en base")
+            try:
+                new, skipped = collecter_flux(conn)
+                print(f"Flux RSS : {new} nouvelles (résumé), {skipped} déjà en base")
+            except AccesRefuse:
+                if not tolerer_refus:
+                    raise
+                # Cas connu : le site bloque les serveurs cloud. La collecte se fait depuis le PC
+                # (connexion autorisée) ; les étapes suivantes traitent ce qu'il a déjà collecté.
+                print("Le site refuse aussi le flux RSS depuis cette connexion : collecte ignorée.")
+                return
         completees = completer(conn)
         if completees:
             print(f"{completees} annonce(s) RSS complétée(s) avec leur texte intégral")
@@ -210,4 +218,7 @@ def main(max_pages: int) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Scraper Dreamjob.ma (catégorie Data)")
     parser.add_argument("--pages", type=int, default=3, help="nombre de pages de liste à parcourir")
-    main(parser.parse_args().pages)
+    parser.add_argument("--tolerer-refus", action="store_true",
+                        help="ne pas échouer si le site refuse tout accès (ex. depuis un serveur cloud)")
+    args = parser.parse_args()
+    main(args.pages, args.tolerer_refus)

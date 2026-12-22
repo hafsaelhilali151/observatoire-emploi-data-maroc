@@ -9,5 +9,6 @@ observatoire:
       user: "{{ env_var('POSTGRES_USER') | trim }}"
       password: "{{ env_var('POSTGRES_PASSWORD') | trim }}"
       dbname: "{{ env_var('POSTGRES_DB') | trim }}"
+      sslmode: "{{ env_var('POSTGRES_SSLMODE', 'prefer') | trim }}"
       schema: analytics
       threads: 4

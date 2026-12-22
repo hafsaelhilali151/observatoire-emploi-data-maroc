@@ -22,7 +22,7 @@ jobs:
       POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
       POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
-      PGSSLMODE: require            # Neon impose une connexion chiffrée
+      POSTGRES_SSLMODE: require     # Neon impose une connexion chiffrée
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -42,8 +42,10 @@ jobs:
           path: .cache/fastembed
           key: fastembed-paraphrase-multilingual-MiniLM-L12-v2
 
+      # Le site bloque les serveurs cloud (pages ET flux RSS) : la collecte se fait depuis le PC
+      # (Airflow, connexion autorisée). Ici, un refus n'est pas une erreur : on traite ce qui existe.
       - name: 1. Collecte (Dreamjob)
-        run: python -m scraper.dreamjob --pages 3
+        run: python -m scraper.dreamjob --pages 3 --tolerer-refus
       - name: 2. Extraction LLM
         run: python -m extraction.extract --limit 100
       - name: 3. Reprise des erreurs d'extraction

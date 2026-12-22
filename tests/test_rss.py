@@ -73,3 +73,22 @@ def test_llm_prevenu_qu_il_s_agit_d_un_resume():
     base = {"title": "T", "categories": "Data", "location_raw": "Rabat", "description": "résumé"}
     assert "RÉSUMÉ" in build_user_message({**base, "texte_complet": False})
     assert "RÉSUMÉ" not in build_user_message({**base, "texte_complet": True})
+
+
+def test_refus_total_tolere_en_cloud(monkeypatch, capsys):
+    # pages ET flux refusés : avec --tolerer-refus, la collecte s'arrête proprement (pas d'échec)
+    class FausseConn:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def rollback(self): pass
+
+    def refuse(*a, **k):
+        raise dreamjob.AccesRefuse("refus")
+
+    monkeypatch.setattr(dreamjob, "get_conn", lambda: FausseConn())
+    monkeypatch.setattr(dreamjob, "collecter_pages", refuse)
+    monkeypatch.setattr(dreamjob, "collecter_flux", refuse)
+    dreamjob.main(3, tolerer_refus=True)
+    assert "collecte ignorée" in capsys.readouterr().out
+    with pytest.raises(dreamjob.AccesRefuse):   # sans l'option, l'erreur reste visible
+        dreamjob.main(3, tolerer_refus=False)

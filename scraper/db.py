@@ -21,6 +21,8 @@ def get_conn() -> psycopg.Connection:
         dbname=env("POSTGRES_DB"),
         user=env("POSTGRES_USER"),
         password=env("POSTGRES_PASSWORD"),
+        # "require" pour Neon (connexion chiffrée obligatoire), "prefer" par défaut pour la base locale
+        sslmode=env("POSTGRES_SSLMODE") or "prefer",
     )
 
 
