@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react'
 
+// Adresse de l'API : vide en local (le proxy de Vite redirige /api vers le port 8000),
+// et l'URL de l'API hébergée en ligne (variable VITE_API_URL définie sur Vercel).
+const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+
 // Appels à l'API FastAPI. Les filtres vides ne sont pas envoyés.
 export async function getJSON(route, params = {}) {
   const qs = new URLSearchParams(
     Object.entries(params).filter(([, v]) => v !== '' && v != null),
   ).toString()
-  const res = await fetch(`/api${route}${qs ? `?${qs}` : ''}`)
+  const res = await fetch(`${BASE}/api${route}${qs ? `?${qs}` : ''}`)
   if (!res.ok) throw new Error(`${route} : HTTP ${res.status}`)
   return res.json()
 }
 
 export async function postJSON(route, body) {
-  const res = await fetch(`/api${route}`, {
+  const res = await fetch(`${BASE}/api${route}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

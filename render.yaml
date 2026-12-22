@@ -1,0 +1,34 @@
+# Déploiement de l'API sur Render (offre gratuite) via un « Blueprint ».
+# Les valeurs secrètes (sync: false) sont saisies dans l'interface de Render, jamais ici.
+services:
+  - type: web
+    name: observatoire-api
+    runtime: python
+    plan: free
+    region: frankfurt                # proche de la base Neon (Francfort)
+    buildCommand: pip install -r requirements-api.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/kpis
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: OBSERVATOIRE_BASE       # lire la base de production Neon
+        value: neon
+      - key: NEON_HOST
+        sync: false
+      - key: NEON_USER
+        sync: false
+      - key: NEON_PASSWORD
+        sync: false
+      - key: NEON_DB
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS         # adresse du dashboard en ligne (Vercel)
+        sync: false
+      - key: CHAT_SEL                # sel des empreintes d'IP, généré par Render
+        generateValue: true
+      - key: CHAT_LIMITE_VISITEUR    # questions par visiteur et par 24 h
+        value: "5"
+      - key: CHAT_LIMITE_JOUR        # questions pour tout le site par 24 h
+        value: "50"

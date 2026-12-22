@@ -39,6 +39,15 @@ export default function App() {
 
   const erreur = kpis.erreur || options.erreur
   const titre = PAGES.find((p) => p.id === page).titre
+
+  // Hébergement gratuit : l'API se met en veille et met ~30 s à se réveiller.
+  // Si les chiffres n'arrivent pas après 3 s, on prévient le visiteur au lieu d'afficher une page vide.
+  const [lent, setLent] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setLent(true), 3000)
+    return () => clearTimeout(t)
+  }, [])
+  const reveil = lent && !kpis.data && !erreur
   const opts = options.data ?? { familles: [], niveaux: [], villes: [] }
   const commun = { options: opts, filtres, setFiltres }
 
@@ -55,9 +64,15 @@ export default function App() {
           majLe={kpis.data ? formatDate(kpis.data.calcule_le) : null} />
         <main className="contenu">
           <Fil titre={titre} />
+          {reveil && (
+            <div className="echantillon faible" role="status">
+              Le serveur se réveille (hébergement gratuit, mise en veille après 15 min sans visite) :
+              les données arrivent dans 30 secondes environ…
+            </div>
+          )}
           {erreur ? (
-            <div className="vide">Impossible de joindre l'API ({erreur}). Vérifie qu'elle tourne :
-              <code> uvicorn api.main:app --port 8000</code></div>
+            <div className="vide">Impossible de joindre l'API ({erreur}). Réessaie dans un instant ;
+              en local, vérifie qu'elle tourne : <code>uvicorn api.main:app --port 8000</code></div>
           ) : (
             <>
               {page === 'tableau' && <TableauDeBord kpis={kpis.data} {...commun} />}

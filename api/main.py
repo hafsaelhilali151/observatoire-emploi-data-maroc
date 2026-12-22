@@ -6,19 +6,26 @@ Les calculs lourds sont faits par dbt ; l'API ne fait que filtrer et agréger.
 Lancer avec :  uvicorn api.main:app --reload --port 8000
 Documentation interactive :  http://localhost:8000/docs
 """
-from fastapi import FastAPI, HTTPException, Query
+import os
+
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
+from api import limites
 from scraper.db import get_conn
 
 app = FastAPI(title="Observatoire de l'emploi Data/IA au Maroc", version="0.1.0")
 
-# Autorise le front React (Vite tourne sur le port 5173) à appeler l'API
+# Origines autorisées à appeler l'API : le front local (Vite, port 5173) + le site en ligne
+# (variable ALLOWED_ORIGINS sur l'hébergeur, ex. https://observatoire.vercel.app)
+ORIGINES = ["http://localhost:5173", "http://127.0.0.1:5173"] + [
+    o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=ORIGINES,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
@@ -276,12 +283,26 @@ class Question(BaseModel):
     question: str = Field(min_length=3, max_length=500)
 
 
+@app.get("/api/chat/quota")
+def chat_quota(request: Request):
+    """Nombre de questions encore possibles pour ce visiteur (affiché dans le dashboard)."""
+    with get_conn() as conn:
+        n_visiteur, n_total = limites.compter(conn, limites.empreinte(limites.adresse_ip(request)))
+    return {"restantes": limites.restantes(n_visiteur, n_total), "limite": limites.LIMITE_VISITEUR}
+
+
 @app.post("/api/chat")
-def chat(body: Question):
+def chat(body: Question, request: Request):
     """Chatbot RAG : filtres par règles + chiffres dbt + offres proches (pgvector) + réponse de Claude.
 
+    Protégé par des limites (par visiteur et pour tout le site), vérifiées AVANT l'appel payant.
     Import différé : le modèle d'embeddings (~220 Mo) n'est chargé qu'au premier appel.
     """
+    visiteur = limites.empreinte(limites.adresse_ip(request))
+    with get_conn() as conn:
+        limites.verifier(*limites.compter(conn, visiteur))  # 429 si une limite est atteinte
+        limites.enregistrer(conn, visiteur)
+
     from rag.chatbot import repondre
 
     try:

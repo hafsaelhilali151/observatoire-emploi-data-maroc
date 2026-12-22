@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
 import { ExternalLink, MessageSquare, Send } from 'lucide-react'
-import { NIVEAUX_COURTS, formatDate, postJSON } from '../api.js'
+import { NIVEAUX_COURTS, formatDate, getJSON, postJSON } from '../api.js'
 import { Carte } from '../components/Widgets.jsx'
 
 const EXEMPLES = [
@@ -16,8 +16,10 @@ export default function Assistant() {
   const [question, setQuestion] = useState('')
   const [enCours, setEnCours] = useState(false)
   const finRef = useRef(null)
+  const [quota, setQuota] = useState(null) // questions restantes (chaque question coûte un appel LLM)
 
   useEffect(() => { finRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [messages, enCours])
+  useEffect(() => { getJSON('/chat/quota').then(setQuota).catch(() => {}) }, [messages.length])
 
   const envoyer = async (texte) => {
     const q = texte.trim()
@@ -37,7 +39,13 @@ export default function Assistant() {
 
   return (
     <Carte titre="Assistant carrière"
-      note="Répond à partir des offres collectées : chiffres (SQL) + offres proches (recherche vectorielle) + rédaction par Claude">
+      note="Répond à partir des offres collectées : chiffres (SQL) + offres proches (recherche vectorielle) + rédaction par Claude"
+      action={quota && (
+        <span className={`chip ${quota.restantes === 0 ? 'chip-releche' : ''}`}
+          title="Chaque question déclenche un appel à un modèle d'IA payant : le nombre de questions est limité.">
+          {quota.restantes}/{quota.limite} questions aujourd'hui
+        </span>
+      )}>
       <div className="chat">
         {messages.length === 0 && (
           <div className="chat-accueil">
