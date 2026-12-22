@@ -14,7 +14,7 @@ import argparse
 import anthropic
 
 from extraction.schemas import ExtractionArticle
-from scraper.db import get_conn  # charge aussi le .env (ANTHROPIC_API_KEY)
+from scraper.db import env, get_conn  # charge aussi le .env (ANTHROPIC_API_KEY)
 
 MODEL = "claude-haiku-5-5"  # rapide et peu coûteux, suffisant pour de l'extraction
 
@@ -98,7 +98,7 @@ def log(cur, offer_id: int, status: str, error: str | None, usage=None) -> None:
 
 
 def main(limit: int, retry_errors: bool) -> None:
-    client = anthropic.Anthropic()  # lit ANTHROPIC_API_KEY
+    client = anthropic.Anthropic(api_key=env("ANTHROPIC_API_KEY"))  # valeur nettoyée (espaces, retours à la ligne)
     status_filter = "AND l.status = 'error'" if retry_errors else "AND l.offer_id IS NULL"
     ok, errors, tokens_in, tokens_out = 0, 0, 0, 0
 

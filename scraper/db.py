@@ -7,13 +7,20 @@ from dotenv import load_dotenv
 load_dotenv()  # lit le fichier .env
 
 
+def env(nom: str) -> str | None:
+    """Variable d'environnement sans espaces ni retours à la ligne parasites
+    (erreur fréquente quand on colle une valeur dans un secret GitHub)."""
+    valeur = os.getenv(nom)
+    return valeur.strip() if valeur else valeur
+
+
 def get_conn() -> psycopg.Connection:
     return psycopg.connect(
-        host=os.getenv("POSTGRES_HOST"),
-        port=os.getenv("POSTGRES_PORT"),
-        dbname=os.getenv("POSTGRES_DB"),
-        user=os.getenv("POSTGRES_USER"),
-        password=os.getenv("POSTGRES_PASSWORD"),
+        host=env("POSTGRES_HOST"),
+        port=env("POSTGRES_PORT"),
+        dbname=env("POSTGRES_DB"),
+        user=env("POSTGRES_USER"),
+        password=env("POSTGRES_PASSWORD"),
     )
 
 

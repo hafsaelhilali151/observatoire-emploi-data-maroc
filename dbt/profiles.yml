@@ -4,10 +4,10 @@ observatoire:
   outputs:
     dev:
       type: postgres
-      host: "{{ env_var('POSTGRES_HOST') }}"
-      port: "{{ env_var('POSTGRES_PORT') | int }}"
-      user: "{{ env_var('POSTGRES_USER') }}"
-      password: "{{ env_var('POSTGRES_PASSWORD') }}"
-      dbname: "{{ env_var('POSTGRES_DB') }}"
+      host: "{{ env_var('POSTGRES_HOST') | trim }}"
+      port: "{{ env_var('POSTGRES_PORT') | trim | int }}"
+      user: "{{ env_var('POSTGRES_USER') | trim }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') | trim }}"
+      dbname: "{{ env_var('POSTGRES_DB') | trim }}"
       schema: analytics
       threads: 4

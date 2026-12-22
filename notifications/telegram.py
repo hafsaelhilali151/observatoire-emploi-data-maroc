@@ -20,7 +20,7 @@ LIMITE_MESSAGE = 4000  # Telegram refuse les messages de plus de 4096 caractère
 
 
 def _jeton() -> str:
-    jeton = os.getenv("TELEGRAM_BOT_TOKEN")
+    jeton = (os.getenv("TELEGRAM_BOT_TOKEN") or "").strip()
     if not jeton:
         raise RuntimeError("TELEGRAM_BOT_TOKEN manquant dans .env")
     return jeton
@@ -43,7 +43,7 @@ def decouper(texte: str, limite: int = LIMITE_MESSAGE) -> list[str]:
 
 
 def envoyer(texte: str) -> None:
-    chat_id = os.getenv("TELEGRAM_CHAT_ID")
+    chat_id = (os.getenv("TELEGRAM_CHAT_ID") or "").strip()
     if not chat_id:
         raise RuntimeError("TELEGRAM_CHAT_ID manquant dans .env")
     for morceau in decouper(texte):

@@ -55,3 +55,10 @@ def test_filtres_par_defaut(monkeypatch):
     assert f["niveaux"] == ["stage", "junior", "non_precise"]
     assert f["villes"] == ["Casablanca", "Rabat"]
     assert f["familles"] == []
+
+
+def test_identifiants_nettoyes(monkeypatch):
+    # cas réel : un secret GitHub collé avec deux retours à la ligne à la fin
+    from scraper.db import env
+    monkeypatch.setenv("POSTGRES_HOST", "ep-exemple.neon.tech\n\n")
+    assert env("POSTGRES_HOST") == "ep-exemple.neon.tech"
