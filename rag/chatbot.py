@@ -8,6 +8,7 @@ Pour une question comme « Quelles compétences pour un Data Engineer junior à 
 
 Pourquoi hybride : un RAG « pur » sait trouver des exemples mais compte mal. Les chiffres viennent du SQL.
 """
+import os
 import re
 import unicodedata
 from functools import lru_cache
@@ -15,9 +16,7 @@ from functools import lru_cache
 from langchain_anthropic import ChatAnthropic
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from pgvector.psycopg import register_vector
 
-from rag.embeddings import vectoriser
 from scraper.db import get_conn
 
 MODELE_LLM = "claude-opus-5-5"
@@ -112,9 +111,55 @@ NIVEAUX_LIBELLES = {"stage": "stage", "junior": "junior (0-2 ans)", "confirme": 
                     "senior": "senior (6 ans et +)", "non_precise": "niveau non précisé dans l'annonce"}
 
 
-# ---------- 3. Exemples (recherche vectorielle + filtres) ----------
+# ---------- 3. Exemples (recherche vectorielle ou plein texte + filtres) ----------
+
+# "vecteurs" (par défaut) : similarité de sens via pgvector, modèle d'embeddings local (~440 Mo de RAM).
+# "texte" : recherche plein texte de PostgreSQL en français, sans modèle -> tient dans un hébergement
+#           gratuit à 512 Mo (Render). Les filtres, les chiffres SQL et la rédaction par Claude ne changent pas.
+MODE_RECHERCHE = os.getenv("RAG_RECHERCHE", "vecteurs").strip().lower()
+
 
 def rechercher(question: str, filtres: dict, k: int = NB_SOURCES) -> list[dict]:
+    if MODE_RECHERCHE == "texte":
+        return rechercher_texte(question, filtres, k)
+    return rechercher_vecteurs(question, filtres, k)
+
+
+def rechercher_texte(question: str, filtres: dict, k: int) -> list[dict]:
+    """Plein texte : les mots de la question (racinisés en français) sont cherchés dans les fiches des postes.
+    Les mots sont reliés par OU (« outil | data | analyst ») puis classés par pertinence (ts_rank)."""
+    where, params = where_sql(filtres, alias="f.")
+    with get_conn() as conn:
+        rows = conn.execute(
+            f"""
+            with q as (
+                select nullif(replace(plainto_tsquery('french', %(q)s)::text, '&', '|'), '')::tsquery as requete
+            ),
+            candidats as (
+                select distinct on (e.contenu)
+                       e.contenu, f.titre, f.entreprise, f.url, f.publie_le::date as publie_le,
+                       1 - least(ts_rank(to_tsvector('french', e.contenu), q.requete) * 10, 1) as distance
+                from rag.posting_embeddings e
+                join {MARTS}.fct_postes f on f.posting_id = e.posting_id
+                cross join q
+                where {where}
+                  and (q.requete is null or to_tsvector('french', e.contenu) @@ q.requete)
+                order by e.contenu, distance
+            )
+            select * from candidats order by distance, publie_le desc limit %(k)s
+            """,
+            {**params, "q": question, "k": k},
+        ).fetchall()
+    cols = ["contenu", "titre", "entreprise", "url", "publie_le", "distance"]
+    return [dict(zip(cols, r, strict=True)) for r in rows]
+
+
+def rechercher_vecteurs(question: str, filtres: dict, k: int) -> list[dict]:
+    # imports différés : le modèle d'embeddings n'est chargé que si ce mode est utilisé
+    from pgvector.psycopg import register_vector
+
+    from rag.embeddings import vectoriser
+
     vecteur = vectoriser([question])[0]
     where, params = where_sql(filtres, alias="f.")
     with get_conn() as conn:
@@ -214,6 +259,7 @@ def repondre(question: str) -> dict:
         "filtres": filtres,
         "filtres_releches": releches,
         "statistiques": stats,
+        "mode_recherche": MODE_RECHERCHE,
         "sources": [{"numero": i, "titre": s["titre"], "entreprise": s["entreprise"], "url": s["url"],
                      "publie_le": str(s["publie_le"]), "similarite": round(1 - float(s["distance"]), 2)}
                     for i, s in enumerate(sources, 1)],

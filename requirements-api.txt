@@ -1,12 +1,11 @@
 # Dépendances de l'API seule (hébergement Render) : sans dbt ni outils de collecte,
 # pour un déploiement plus léger et rapide. Le pipeline complet utilise requirements.txt.
+# Pas de modèle d'embeddings ici : en ligne, le chatbot utilise la recherche plein texte (RAG_RECHERCHE=texte).
 fastapi
 uvicorn[standard]
 psycopg[binary]
 python-dotenv
 pydantic
 anthropic
-fastembed
-pgvector
 langchain-core
 langchain-anthropic

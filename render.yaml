@@ -14,6 +14,8 @@ services:
         value: "3.12.8"
       - key: OBSERVATOIRE_BASE       # lire la base de production Neon
         value: neon
+      - key: RAG_RECHERCHE           # plein texte : le modèle d'embeddings (~440 Mo) dépasse les 512 Mo gratuits
+        value: texte
       - key: NEON_HOST
         sync: false
       - key: NEON_USER

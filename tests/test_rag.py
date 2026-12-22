@@ -48,3 +48,13 @@ def test_contenu_indexe():
     assert "Niveau : junior (0-2 ans)" in texte
     assert "Compétences : SQL, Power BI" in texte
     assert "Diplôme" not in texte   # champ vide -> ligne omise
+
+
+def test_mode_texte_sans_modele_d_embeddings(monkeypatch):
+    # hébergement à 512 Mo : en mode « texte », le modèle d'embeddings ne doit jamais être chargé
+    appels = []
+    monkeypatch.setattr(chatbot, "MODE_RECHERCHE", "texte")
+    monkeypatch.setattr(chatbot, "rechercher_texte", lambda q, f, k: appels.append("texte") or [])
+    monkeypatch.setattr(chatbot, "rechercher_vecteurs", lambda q, f, k: appels.append("vecteurs") or [])
+    chatbot.rechercher("Quels outils pour un Data Analyst ?", {})
+    assert appels == ["texte"]

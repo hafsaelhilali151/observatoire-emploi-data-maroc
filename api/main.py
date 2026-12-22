@@ -21,7 +21,8 @@ app = FastAPI(title="Observatoire de l'emploi Data/IA au Maroc", version="0.1.0"
 # Origines autorisées à appeler l'API : le front local (Vite, port 5173) + le site en ligne
 # (variable ALLOWED_ORIGINS sur l'hébergeur, ex. https://observatoire.vercel.app)
 ORIGINES = ["http://localhost:5173", "http://127.0.0.1:5173"] + [
-    o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()
+    # le navigateur envoie l'origine sans "/" final : on le retire pour que la comparaison réussisse
+    o.strip().rstrip("/") for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()
 ]
 app.add_middleware(
     CORSMiddleware,
