@@ -19,7 +19,9 @@ DBT = "/home/airflow/dbt-venv/bin/dbt"
 with DAG(
     dag_id="observatoire_quotidien",
     description="Collecte Dreamjob, extraction LLM et tables de tendances dbt",
-    schedule="0 7 * * *",  # tous les jours à 7h (heure du Maroc)
+    # 8h : une heure APRÈS GitHub Actions (7h), pour ne jamais tourner en même temps.
+    # Sur le PC, le site autorise les pages complètes : ce run complète les résumés RSS du cloud.
+    schedule="0 8 * * *",
     start_date=pendulum.datetime(2026, 12, 1, tz="Africa/Casablanca"),
     catchup=False,          # on ne rejoue pas les jours passés : le scraper récupère déjà les dernières pages
     max_active_runs=1,      # jamais deux exécutions en parallèle (elles écriraient dans les mêmes tables)

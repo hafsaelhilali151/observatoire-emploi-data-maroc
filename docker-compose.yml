@@ -19,7 +19,14 @@ services:
     command: standalone                          # scheduler + interface web + dag-processor dans 1 conteneur
     env_file: .env                               # clés et identifiants (jamais dans le code)
     environment:
-      POSTGRES_HOST: postgres                    # dans Docker, la base s'appelle "postgres", pas "localhost"
+      # Le pipeline écrit dans la base de PRODUCTION (Neon), la même que GitHub Actions :
+      # le PC complète les annonces récupérées par RSS dans le cloud, et l'historique des
+      # envois Telegram est partagé (jamais de doublon). Valeurs lues dans .env.
+      POSTGRES_HOST: ${NEON_HOST}
+      POSTGRES_USER: ${NEON_USER}
+      POSTGRES_PASSWORD: ${NEON_PASSWORD}
+      POSTGRES_DB: ${NEON_DB}
+      PGSSLMODE: require
       PYTHONPATH: /opt/project
       FASTEMBED_CACHE: /home/airflow/.cache/fastembed
       AIRFLOW__CORE__EXECUTOR: LocalExecutor

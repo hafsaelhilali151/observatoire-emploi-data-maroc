@@ -41,7 +41,12 @@ Règles :
 
 
 def build_user_message(offer: dict) -> str:
+    note = "" if offer.get("texte_complet", True) else (
+        "ATTENTION : ceci n'est qu'un RÉSUMÉ de l'annonce (flux RSS), pas le texte complet. "
+        "Extrais uniquement ce qui y figure ; laisse les compétences vides si elles ne sont pas citées.\n\n"
+    )
     return (
+        f"{note}"
         f"Titre : {offer['title']}\n"
         f"Catégories du site : {offer['categories']}\n"
         f"Villes indiquées par le site : {offer['location_raw']}\n\n"
@@ -66,6 +71,14 @@ def extract(client: anthropic.Anthropic, offer: dict) -> tuple[ExtractionArticle
 
 def save(conn, offer_id: int, result: ExtractionArticle, usage) -> None:
     with conn.cursor() as cur:
+        # Ré-extraction (ex. résumé RSS complété) : si l'annonce a déjà été envoyée sur Telegram,
+        # ses nouveaux postes seront marqués « déjà envoyés » pour ne pas repartir en double.
+        cur.execute(
+            """select array_agg(distinct e.canal) from notifications.offres_envoyees e
+               join enriched.job_postings p on p.id = e.posting_id where p.offer_id = %s""",
+            (offer_id,),
+        )
+        canaux_deja_notifies = cur.fetchone()[0] or []
         cur.execute("DELETE FROM enriched.job_postings WHERE offer_id = %s", (offer_id,))
         for i, p in enumerate(result.postes):
             cur.execute(
@@ -77,6 +90,12 @@ def save(conn, offer_id: int, result: ExtractionArticle, usage) -> None:
                 """,
                 (offer_id, i, p.titre, p.famille, p.entreprise, p.villes, p.niveau,
                  p.experience_min_ans, p.experience_max_ans, p.diplome, p.type_contrat, p.competences),
+            )
+        for canal in canaux_deja_notifies:
+            cur.execute(
+                """insert into notifications.offres_envoyees (posting_id, canal)
+                   select id, %s from enriched.job_postings where offer_id = %s on conflict do nothing""",
+                (canal, offer_id),
             )
         log(cur, offer_id, "ok", None, usage)
 
@@ -105,7 +124,7 @@ def main(limit: int, retry_errors: bool) -> None:
     with get_conn() as conn:
         offers = conn.execute(
             f"""
-            SELECT o.id, o.title, o.categories, o.location_raw, o.description
+            SELECT o.id, o.title, o.categories, o.location_raw, o.description, o.texte_complet
             FROM raw.job_offers o
             LEFT JOIN enriched.extraction_log l ON l.offer_id = o.id
             WHERE o.description IS NOT NULL {status_filter}
@@ -117,7 +136,8 @@ def main(limit: int, retry_errors: bool) -> None:
         print(f"{len(offers)} articles à traiter avec {MODEL}")
 
         for row in offers:
-            offer = dict(zip(["id", "title", "categories", "location_raw", "description"], row, strict=True))
+            offer = dict(zip(["id", "title", "categories", "location_raw", "description", "texte_complet"],
+                             row, strict=True))
             try:
                 result, usage = extract(client, offer)
                 save(conn, offer["id"], result, usage)

@@ -38,12 +38,32 @@ def insert_offer(conn: psycopg.Connection, offer: dict) -> bool:
             """
             INSERT INTO raw.job_offers
               (source, url, title, company, location_raw, description,
-               published_at, categories)
+               published_at, categories, texte_complet)
             VALUES (%(source)s, %(url)s, %(title)s, %(company)s,
                     %(location_raw)s, %(description)s, %(published_at)s,
-                    %(categories)s)
+                    %(categories)s, %(texte_complet)s)
             ON CONFLICT (url) DO NOTHING
+            """,
+            {"texte_complet": True, **offer},
+        )
+        return cur.rowcount == 1
+
+
+def completer_offer(conn: psycopg.Connection, offer: dict) -> None:
+    """Remplace le résumé RSS d'une annonce par son texte complet, puis efface son journal
+    d'extraction : elle sera ré-extraite par le LLM avec tout le texte."""
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            UPDATE raw.job_offers
+            SET title = %(title)s, location_raw = %(location_raw)s, description = %(description)s,
+                published_at = coalesce(%(published_at)s, published_at), categories = %(categories)s,
+                texte_complet = true
+            WHERE url = %(url)s
+            RETURNING id
             """,
             offer,
         )
-        return cur.rowcount == 1
+        ligne = cur.fetchone()
+        if ligne:
+            cur.execute("DELETE FROM enriched.extraction_log WHERE offer_id = %s", (ligne[0],))
