@@ -42,7 +42,7 @@ export default function Competences({ options, filtres, setFiltres, ordreGlobal 
                 ? tendances.data && <Tendances data={tendances.data} couleurDe={couleurDe} />
                 : <div className="vide">Pas assez de postes ({total}) pour une tendance fiable. Élargis les filtres.</div>}
               <p className="note couverture">
-                Collecte du 8 oct. au 18 déc. 2026 : octobre et décembre sont partiels. La part reste comparable
+                Collecte quotidienne depuis le 8 oct. 2026 : octobre et le mois en cours sont partiels. La part reste comparable
                 d'un mois à l'autre.
               </p>
             </Carte>

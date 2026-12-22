@@ -15,6 +15,20 @@ def env(nom: str) -> str | None:
 
 
 def get_conn() -> psycopg.Connection:
+    """Connexion à la base choisie par OBSERVATOIRE_BASE (dans .env) :
+    - "neon"  : la base de production dans le cloud (variables NEON_*), celle que le pipeline
+                quotidien met à jour : le dashboard affiche ainsi toujours les données à jour ;
+    - absent  : les variables POSTGRES_* (base locale Docker, ou ce que fournit Airflow / la CI).
+    """
+    if (env("OBSERVATOIRE_BASE") or "").lower() == "neon":
+        return psycopg.connect(
+            host=env("NEON_HOST"),
+            port="5432",
+            dbname=env("NEON_DB"),
+            user=env("NEON_USER"),
+            password=env("NEON_PASSWORD"),
+            sslmode="require",
+        )
     return psycopg.connect(
         host=env("POSTGRES_HOST"),
         port=env("POSTGRES_PORT"),

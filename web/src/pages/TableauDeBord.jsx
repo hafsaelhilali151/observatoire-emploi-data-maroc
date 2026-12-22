@@ -34,7 +34,7 @@ export default function TableauDeBord({ kpis, options, filtres, setFiltres }) {
       <div className="dash">
         {/* Ligne 1 : grande courbe + 2 tuiles */}
         <Carte titre="Postes Data/IA publiés par semaine" className="zone-aire"
-          note="Collecte du 8 oct. au 18 déc. 2026 : la première et la dernière semaine sont partielles">
+          note="Collecte quotidienne depuis le 8 oct. 2026 : la première semaine et la semaine en cours sont partielles">
           {sem.length > 0 && <AireSemaines data={sem} />}
         </Carte>
         <div className="zone-tuiles">
